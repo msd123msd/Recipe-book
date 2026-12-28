@@ -1408,7 +1408,7 @@ form{max-width:760px}form label,form .lab{display:block;font-weight:600;margin:1
 - 3 garlic cloves, finely chopped
 - 1 tsp fresh ginger, grated
 - Chinese black pepper sauce:
-- 3 tbsp soy sauc
+- 3 tbsp soy sauce
 - 1 tbsp oyster sauce
 - 1 tbsp Worcestershire sauce
 - 1 tbsp honey or brown sugar
@@ -1416,48 +1416,34 @@ form{max-width:760px}form label,form .lab{display:block;font-weight:600;margin:1
 - 1 tsp freshly cracked black pepper, or more to taste
 - 1 tsp cornflour mixed with 1 tbsp cold water
 - ½ tsp sesame oil
-> A. Prepare the steak for maximum tenderness
-> This is the secret to getting that soft, tender Chinese takeaway-style beef.
-> 1. Slice the steak thinly against the grain. Aim for strips approximately 5 mm thick.
-> 2. Add the soy sauce, cornflour, sesame oil and black pepper.
-> 3. Mix thoroughly until the beef is coated.
-> 4. Leave to marinate for 15–20 minutes.
-> My tip: Slicing against the grain shortens the muscle fibres, making the steak much easier to chew. The cornflour also helps create a beautifully tender texture.
-> B.  Prepare the sauce
-> In a small bowl, combine:
-> * Soy sauce
-> * Oyster sauce
-> * Worcestershire sauce
-> * Honey or brown sugar
-> * Beef stock
-> * Black pepper
-> Mix well and set aside.
+> Prepare the steak for maximum tenderness:
+> Slice the steak thinly against the grain. Aim for strips approximately 5 mm thick. Slicing against the grain shortens the muscle fibres, making the steak much easier to chew.
+> Add the soy sauce, cornflour, sesame oil and black pepper. The cornflour also helps create a beautifully tender texture.
+> Mix thoroughly until the beef is coated.
+> Leave to marinate for 15–20 minutes.
+> Prepare the sauce:
+> In a small bowl, combine the soy sauce, oyster sauce, Worcestershire sauce, honey or brown sugar, beef stock and black pepper. Mix well and set aside.
 > In another small bowl, mix 1 teaspoon of cornflour with 1 tablespoon of cold water. You’ll use this to thicken the sauce at the end.
-> C.  Cook the steak
-> 1. Heat a wok or large frying pan over high heat.
-> 2. Add 1 tablespoon of vegetable oil.
-> 3. Once the pan is very hot, add the steak in a single layer. Cook in batches if necessary.
-> 4. Sear for approximately 1–2 minutes per side, depending on thickness, until nicely browned.
-> 5. Remove the steak from the pan and set aside.
-> Important: Don’t overcrowd the pan. If you add too much beef at once, it releases moisture and steams instead of browning.
-> The steak will finish cooking when you return it to the sauce.
-> D.  Stir-fry the vegetables
-> Using the same pan:
-> 1. Add a little oil if needed.
-> 2. Add the onion and peppers and stir-fry for 2 minutes.
-> 3. Add the mushrooms and cook for another 2 minutes.
-> 4. Add the garlic and ginger and stir-fry for 30 seconds until fragrant.
-> Keep the vegetables slightly crisp. This gives the meal that authentic Chinese stir-fry texture.
-> E. Bring everything together
-> Now comes the best part!
-> 1. Pour the prepared black pepper sauce into the pan.
-> 2. Bring it to a gentle simmer.
-> 3. Stir in the cornflour slurry.
-> 4. Allow the sauce to bubble for 30–60 seconds until glossy and slightly thickened.
-> 5. Return the beef and any resting juices to the pan.
-> 6. Toss everything together for another 1–2 minutes, until the beef is cooked through and coated in the sauce.
-> 7. Finish with ½ teaspoon sesame oil.
-> Taste the sauce. Add a little more black pepper for heat or a touch of honey if you prefer a sweeter Chinese-style flavour.
+> Cook the steak:
+> Heat a wok or large frying pan over high heat.
+> Add 1 tablespoon of vegetable oil.
+> Once the pan is very hot, add the steak in a single layer. Cook in batches if necessary. Don’t overcrowd the pan: too much beef at once releases moisture and steams instead of browning.
+> Sear for approximately 1–2 minutes per side, depending on thickness, until nicely browned.
+> Remove the steak from the pan and set aside. It will finish cooking when you return it to the sauce.
+> Stir-fry the vegetables:
+> Using the same pan, add a little oil if needed.
+> Add the onion and peppers and stir-fry for 2 minutes.
+> Add the mushrooms and cook for another 2 minutes.
+> Add the garlic and ginger and stir-fry for 30 seconds until fragrant. Keep the vegetables slightly crisp for that authentic Chinese stir-fry texture.
+> Bring everything together:
+> Pour the prepared black pepper sauce into the pan.
+> Bring it to a gentle simmer.
+> Stir in the cornflour slurry.
+> Allow the sauce to bubble for 30–60 seconds until glossy and slightly thickened.
+> Return the beef and any resting juices to the pan.
+> Toss everything together for another 1–2 minutes, until the beef is cooked through and coated in the sauce.
+> Finish with ½ teaspoon sesame oil.
+~ Taste the sauce. Add a little more black pepper for heat or a touch of honey if you prefer a sweeter Chinese-style flavour.
 </script>
 <script>{
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -1592,12 +1578,13 @@ const picker=(on)=>`<div class="chips" id="pick">${catsUsed().concat(on.filter(c
 function wire(on,change){const put=()=>{const v=$('#newcat').value.trim().replace(/[\s,]+/g,' ');if(!v)return;const c=catsUsed().find(x=>x.toLowerCase()==v.toLowerCase())||v;$('#newcat').value='';if(!on.includes(c))change([...on,c])};
  $('#putcat').onclick=put;$('#newcat').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();put()}};
  $('#pick').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k)change(on.includes(k)?on.filter(x=>x!=k):[...on,k])}}
+const method=a=>{let o='',on=false;for(const s of a){if(/:$/.test(s)){if(on)o+='</ol>';on=false;o+=`<h3>${h(s.slice(0,-1))}</h3>`}else{if(!on)o+='<ol class="steps">';on=true;o+=`<li>${h(s)}</li>`}}return o+(on?'</ol>':'')};
 function recipe(r){const T=ticks[r.id]??=new Set;
  $('#view').innerHTML=`<div class="hero" style="--c:${tone(r)}">${art(r)}</div><div class="sheet"><button class="back" id="back">← All recipes</button><h1>${h(r.title)}</h1><p class="from">${r.from?h('From '+r.from):''}</p>
  <section class="catbox"><h2>Category</h2>${open?picker(pend)+'<p style="margin:12px 0 0"><button class="btn" id="catdone">Save categories</button></p>':`<div class="chips">${r.cats.map(c=>`<button class="chip" data-go="${h(c)}"><i style="--c:${hue(c)}"></i>${h(c)}</button>`).join('')}<button class="btn alt" id="catopen" ${can?'':'disabled'}>${r.cats.length?'Change':'Add a category'}</button></div>`}</section>
  <div class="cols"><section class="col"><h2>Ingredients</h2><div class="scale" role="group" aria-label="Amount to make">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×']].map(([v,l])=>`<button class="chip" data-s="${v}" aria-pressed="${v==scale}">${l}</button>`).join('')}</div>
  ${r.ing.map((s,i)=>/:$/.test(s)?`<h3>${h(s.slice(0,-1))}</h3>`:`<label class="ing"><input type="checkbox" data-t="${i}" ${T.has(i)?'checked':''}><span>${h(amount(s))}</span></label>`).join('')||'<p class="hint">No ingredients yet.</p>'}</section>
- <section class="col"><h2>Method</h2>${scale!=1?'<p class="hint">Amounts mentioned in the method are for 1×.</p>':''}${r.steps.length?`<ol class="steps">${r.steps.map(s=>`<li>${h(s)}</li>`).join('')}</ol>`:`<p class="hint">No method written down${r.photo?' on the page':''}. Use Edit recipe to add one.</p>`}
+ <section class="col"><h2>Method</h2>${scale!=1?'<p class="hint">Amounts mentioned in the method are for 1×.</p>':''}${r.steps.length?method(r.steps):`<p class="hint">No method written down${r.photo?' on the page':''}. Use Edit recipe to add one.</p>`}
  ${r.note?`<h3>Note</h3><p style="margin:0;white-space:pre-line">${h(r.note)}</p>`:''}
  ${r.check?`<div class="check"><p><b>To check.</b> ${h(r.check)}</p><button class="btn alt" id="ok" ${can?'':'disabled'}>Checked, hide this</button></div>`:''}
  ${/^\d\d$/.test(r.photo)?`<details id="photo"><summary>See the handwritten page</summary><img alt="Handwritten page for ${h(r.title)}"></details>`:''}
@@ -1621,7 +1608,7 @@ function editor(r){const isNew=!r;
  <label for="f-from">Who it's from <span class="hint">Optional</span></label><input id="f-from" maxlength="80" value="${h(d.from)}">
  <div class="lab">Category <span class="hint">Tap one or more, or make a new one</span></div><div id="fc">${picker(d.cats)}</div>
  <label for="f-ing">Ingredients <span class="hint">One per line. End a line with a colon for a heading, like Syrup:</span></label><textarea id="f-ing" rows="9">${h(d.ing)}</textarea>
- <label for="f-steps">Method <span class="hint">One step per line</span></label><textarea id="f-steps" rows="8">${h(d.steps)}</textarea>
+ <label for="f-steps">Method <span class="hint">One step per line. End a line with a colon for a heading</span></label><textarea id="f-steps" rows="8">${h(d.steps)}</textarea>
  <label for="f-note">Note <span class="hint">Optional</span></label><textarea id="f-note" rows="3">${h(d.note)}</textarea>
  <div class="acts"><button class="btn" id="save">Save recipe</button></div></form></div>`;
  for(const k of['title','from','ing','steps','note'])$('#f-'+k).oninput=e=>{d[k]=e.target.value;window.claude?.hot?.snapshot?.(()=>({draft}))};
