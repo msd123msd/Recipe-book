@@ -1606,11 +1606,14 @@ function wire(on,change){const put=()=>{const v=$('#newcat').value.trim().replac
  $('#putcat').onclick=put;$('#newcat').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();put()}};
  $('#pick').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k)change(on.includes(k)?on.filter(x=>x!=k):[...on,k])}}
 const method=a=>{let o='',on=false;for(const s of a){if(/:$/.test(s)){if(on)o+='</ol>';on=false;o+=`<h3>${h(s.slice(0,-1))}</h3>`}else{if(!on)o+='<ol class="steps">';on=true;o+=`<li>${h(s)}</li>`}}return o+(on?'</ol>':'')};
+// the ingredient list as plain text: scaled, without ticked items or headings left empty
+const shop=(r,T)=>{const o=[];let head='';r.ing.forEach((s,i)=>{if(/:$/.test(s))head=s;else if(!T.has(i)){if(head)o.push('',head);head='';o.push('- '+amount(s))}});return o.length?r.title+(scale!=1?` (${scale==.5?'½':scale}×)`:'')+'\n'+(o[0]?'\n':'')+o.join('\n'):''};
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch{}a.remove();return k}}
 function recipe(r){const T=ticks[r.id]??=new Set;
  $('#view').innerHTML=`<div class="hero" style="--c:${tone(r)}">${art(r)}</div><div class="sheet"><button class="back" id="back">← All recipes</button><h1>${h(r.title)}</h1><p class="from">${r.from?h('From '+r.from):''}</p>
  <section class="catbox"><h2>Category</h2>${open?picker(pend)+'<p style="margin:12px 0 0"><button class="btn" id="catdone">Save categories</button></p>':`<div class="chips">${r.cats.map(c=>`<button class="chip" data-go="${h(c)}"><i style="--c:${hue(c)}"></i>${h(c)}</button>`).join('')}<button class="btn alt" id="catopen" ${can?'':'disabled'}>${r.cats.length?'Change':'Add a category'}</button></div>`}</section>
  <div class="cols"><section class="col"><h2>Ingredients</h2><div class="scale" role="group" aria-label="Amount to make">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×']].map(([v,l])=>`<button class="chip" data-s="${v}" aria-pressed="${v==scale}">${l}</button>`).join('')}</div>
- ${r.ing.map((s,i)=>/:$/.test(s)?`<h3>${h(s.slice(0,-1))}</h3>`:`<label class="ing"><input type="checkbox" data-t="${i}" ${T.has(i)?'checked':''}><span>${h(amount(s))}</span></label>`).join('')||'<p class="hint">No ingredients yet.</p>'}</section>
+ ${r.ing.map((s,i)=>/:$/.test(s)?`<h3>${h(s.slice(0,-1))}</h3>`:`<label class="ing"><input type="checkbox" data-t="${i}" ${T.has(i)?'checked':''}><span>${h(amount(s))}</span></label>`).join('')||'<p class="hint">No ingredients yet.</p>'}${r.ing.length?`<div class="acts" style="margin-top:18px"><button class="btn" id="copy">Copy list</button>${navigator.share?'<button class="btn alt" id="share">Share</button>':''}<button class="btn alt" id="file">Save as file</button></div><p class="hint" id="left" style="margin:8px 0 0"></p>`:''}</section>
  <section class="col"><h2>Method</h2>${scale!=1?'<p class="hint">Amounts mentioned in the method are for 1×.</p>':''}${r.steps.length?method(r.steps):`<p class="hint">No method written down${r.photo?' on the page':''}. Use Edit recipe to add one.</p>`}
  ${r.note?`<h3>Note</h3><p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">${h(r.note).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--red)">${u}</a>`)}</p>`:''}
  ${r.check?`<div class="check"><p><b>To check.</b> ${h(r.check)}</p><button class="btn alt" id="ok" ${can?'':'disabled'}>Checked, hide this</button></div>`:''}
@@ -1620,7 +1623,12 @@ function recipe(r){const T=ticks[r.id]??=new Set;
  if(open){const cw=()=>wire(pend,c=>{pend=c;const y=scrollY;recipe(r);scrollTo(0,y)});cw();$('#catdone').onclick=async()=>{const b=$('#catdone');b.disabled=true;if(await save({...r,cats:pend})){open=false;route(true);toast('Categories saved.')}else b.disabled=false}}else $('#catopen').onclick=()=>{open=true;pend=r.cats;recipe(r)};
  $$('[data-go]').forEach(b=>b.onclick=()=>{cat=b.dataset.go;ls.set('recipe-cat',cat);$('#q').value='';location.hash='recipes'});
  $$('[data-s]').forEach(b=>b.onclick=()=>{scale=+b.dataset.s;recipe(r);$(`[data-s="${scale}"]`).focus()});
- $$('[data-t]').forEach(b=>b.onchange=()=>b.checked?T.add(+b.dataset.t):T.delete(+b.dataset.t));
+ const left=()=>{if($('#left'))$('#left').textContent=T.size?'Ticked ingredients are left out of the list.':"Tick what you already have to leave it out of the list."};left();
+ $$('[data-t]').forEach(b=>b.onchange=()=>{b.checked?T.add(+b.dataset.t):T.delete(+b.dataset.t);left()});
+ if(r.ing.length){const go=f=>()=>{const t=shop(r,T);t?f(t):toast('Everything is ticked, so the list is empty.')};
+  $('#copy').onclick=go(async t=>toast(await copy(t)?'Ingredients copied. Paste them anywhere.':"Couldn't copy. Try Save as file."));
+  if($('#share'))$('#share').onclick=go(t=>navigator.share({title:r.title,text:t}).catch(e=>{if(e.name!='AbortError')toast("Couldn't share. Try Copy list.")}));
+  $('#file').onclick=go(t=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.download=(r.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Recipe')+' ingredients.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000)})}
  if($('#ok'))$('#ok').onclick=async()=>{if(await save({...r,check:''})){route(true);toast('Hidden.',async()=>{await save(r);route(true)})}};
  if($('#photo'))$('#photo').ontoggle=()=>{const i=$('#photo img');if(!i.src&&window.PAGES?.[r.photo])i.src='data:image/jpeg;base64,'+PAGES[r.photo]};
  $('#edit').onclick=()=>{draft=null;location.hash='edit-'+r.id};
